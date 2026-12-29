@@ -14,6 +14,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import { LinkButton } from "@/components/LinkButton";
+import { StatCard } from "@/components/StatCard";
 import { StatusChip } from "@/components/StatusChip";
 import { api, ApiError, type AllocationSummaryResponse } from "@/lib/api";
 import { useAuth } from "@/lib/AuthContext";
@@ -31,6 +32,10 @@ export default function EvaluatorScriptsPage() {
       .catch((err) => setError(err instanceof ApiError ? err.message : "Failed to load"));
   }, [accessToken]);
 
+  const total = allocations?.length ?? 0;
+  const completed =
+    allocations?.filter((a) => a.status === "SUBMITTED" || a.status === "LOCKED").length ?? 0;
+
   return (
     <Stack spacing={3}>
       <Typography variant="h5">My scripts</Typography>
@@ -42,6 +47,20 @@ export default function EvaluatorScriptsPage() {
           <CircularProgress />
         </Box>
       ) : null}
+
+      {allocations && (
+        <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+          <Box sx={{ flex: 1 }}>
+            <StatCard label="Assigned" value={total} />
+          </Box>
+          <Box sx={{ flex: 1 }}>
+            <StatCard label="Completed" value={completed} />
+          </Box>
+          <Box sx={{ flex: 1 }}>
+            <StatCard label="Pending" value={total - completed} />
+          </Box>
+        </Stack>
+      )}
 
       {allocations && (
         <TableContainer component={Paper} variant="outlined">
